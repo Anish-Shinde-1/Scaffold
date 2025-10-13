@@ -33,9 +33,9 @@ Rather than typing dozens of `mkdir` and `touch` commands or manually creating t
 ## Ideation
 
 - I was reorganizing my project files and wanted to create many folders quickly.
-- Tried using `mkdir`, but it wasn’t intuitive across platforms.
+- Tried using `mkdir`, but it is intuitive on windows.
 - Wanted a cross-platform CLI that could generate full file structures in one go.
-- Have been facinated by Emmet for a while, so I thought:  
+- Was facinated by Emmet for a while, so I thought:  
     _“What if I use Emmet-like syntax to describe folder trees?”_
 
 So the tool would:
@@ -231,7 +231,6 @@ Practical use cases:
 Scaffold is most useful where people repeatedly create similar folder hierarchies and want a fast, scriptable, and consistent approach.
 
 ---
-
 ## Developer notes — file map & key functions
 
 Core files:
@@ -244,15 +243,6 @@ Core files:
 * `directory_parser.py` — reverse: directory -> nested dict -> blueprint string.
 * `template_manager.py` — simple JSON-backed template store.
 
-Key functions / methods:
-
-* `tokenizer.tokenize(expr)` → `list[tuple]` tokens.
-* `Parser(tokens).parse_family()` → nested dict for tree.
-* `file_tree.visualize(tree)` → ASCII tree printed to stdout.
-* `Generator(base, dry_run, force, rollback).generate_scaffold(tree)` → create items on disk.
-* `dir_to_dict(path)` and `dict_to_blueprint(dict)` for reverse parsing.
-* `TemplateManager.add_template(name, blueprint)`, `get_template(name)`, `list_templates()`, `delete_template(name)`.
-
 ---
 
 ## Roadmap
@@ -263,8 +253,6 @@ Planned next steps and optional features:
 * Template versioning (track changes to templates).
 * Compression / bundle format for sharing a scaffold and its contents.
 * File organizer add-on (sort/convert files according to rules).
-* Optional GUI helper (simple wrapper) for non-CLI users.
-* Unit tests for tokenizer/parser/generator to improve robustness.
 
 ---
 

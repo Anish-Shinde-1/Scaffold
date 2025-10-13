@@ -136,11 +136,11 @@ python scaffold.py -b "MyApp>(src+tests+docs)"
 
 To call the command `scaffold ...` system-wide:
 
-1. Add `entry_points` in `setup.py` (example included in the repo).
+1. Add `entry_points` in `setup.py`.
 2. Install locally in editable mode:
 
 ```bash
-pip install -e .
+pip install -e . --use-pep517
 ```
 
 After this, `scaffold` is available system-wide:

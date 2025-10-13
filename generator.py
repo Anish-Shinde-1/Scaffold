@@ -8,6 +8,7 @@ class Generator:
                  dry_run:bool=True, 
                  force:bool=False, 
                  rollback:bool=True):
+        
         self.absolute_base_path = base
         self.dry_run:bool = dry_run
         self.force:bool = force
@@ -145,8 +146,10 @@ class Generator:
             print("Created:")
             for p in self.creation_log:
                 print(" -", p)
+        
+        if not self.creation_log:
+            print("No new files or folders were created as all already existed.")
 
-        return self.creation_log
     
         
     

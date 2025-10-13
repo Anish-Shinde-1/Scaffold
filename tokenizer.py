@@ -7,13 +7,13 @@ def tokenize(string):
     while i < len(string):
         ch = string[i]
         
-        if ch.isspace(): # get rid of spaces in the expression
+        if ch.isspace():            # get rid of spaces in the expression
             i+=1
             continue
         
         if ch == "{":
-            j = i + 1 # we increase it by 1 so that while slicing we start from the first character of the file name
-            i = j # remember the initial position of the pointer
+            j = i + 1               # we increase it by 1 so that while slicing we start from the first character of the file name
+            i = j                   # remember the initial position of the pointer
             
             while i < len(string) and string[i] != "}":
                 i+=1
@@ -21,7 +21,7 @@ def tokenize(string):
             if i >= len(string):
                 raise ValueError("Unclosed '{' for file parsing")
             
-            tokens.append(("FILE", string[j:i])) # extract the file name and store it the token list
+            tokens.append(("FILE", string[j:i].strip())) # extract the file name and store it the token list after removing trailing whitespaces
             
             i+=1
             continue
@@ -43,7 +43,7 @@ def tokenize(string):
         
         raise ValueError(f"Unexpected character : {ch!r}")
         
-    print(f"The tokenized list of the inputted expression is : \n{tokens}\n")
+    # print(f"The tokenized list of the inputted expression is : \n{tokens}\n")
       
     return tokens
 

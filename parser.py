@@ -6,11 +6,18 @@ class Parser:
         self.pos = 0
         
     def peek(self):
+        """
+        Get the token in the current position
+        """
         if self.pos < len(self.tokens):
             return self.tokens[self.pos]
+        
         return None
     
     def pop(self, expected=None):
+        """
+        Pop the token form the list and return it
+        """
         token = self.peek()
     
         if token is None:
@@ -23,7 +30,9 @@ class Parser:
         return token
     
     def parse_family(self):
-        
+        """
+        Parse low priority '+' for nodes at the same level
+        """
         left = self.parse_heirarchy()
         
         while self.peek() and self.peek()[0] == "+":
@@ -34,6 +43,9 @@ class Parser:
         return left
     
     def parse_heirarchy(self):
+        """
+        Parse high priority '>' for assesing child to parent relationship of nodes
+        """
         left = self.parse_children()
         
         while self.peek() and self.peek()[0] == ">":
@@ -44,6 +56,9 @@ class Parser:
         return left
     
     def parse_children(self):
+        """
+        Parse the folder or file, give highest priority to '(' for correct coupling 
+        """
         token = self.peek()
         
         if token is None:

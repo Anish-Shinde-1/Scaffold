@@ -133,7 +133,10 @@ def main():
             scf_gen = gen.Generator(base, dry_run=args.dry_run, force=args.force, rollback=True)
             try:
                 scf_gen.generate_scaffold(dir_structure)
-                print("Scaffold has been successfully generated under:", base)
+                if not args.dry_run:
+                    print("Scaffold has been successfully generated under:", base)
+                else:
+                    print("Dry Run successful\n")
             except Exception as e:
                 print("Error generating scaffold:", e)
                 for p in scf_gen.creation_log:
@@ -167,8 +170,9 @@ def main():
         
         blueprint = dir_parser.dict_to_blueprint(dir_dict)
         
-        print("Blueprint has been successfully generated: ")
+        print("\nBlueprint has been successfully generated: ")
         print(blueprint)
+        print("\n")
         
         if args.save_template:
             name = input("Enter a name for the generated blueprint: ").strip()

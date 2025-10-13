@@ -142,13 +142,15 @@ class Generator:
         if self.dry_run:
             for a in self.action_log:
                 print(a)
+            print("\nNo new files or folders were created during the dry run.")
+            return
         else:
             print("Created:")
             for p in self.creation_log:
                 print(" -", p)
         
         if not self.creation_log:
-            print("No new files or folders were created as all already existed.")
+            print("\nNo new files or folders were created, or all already existed.")
 
     
         

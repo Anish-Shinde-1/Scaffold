@@ -20,12 +20,12 @@ def dict_to_blueprint(directory_dict):
     for key, value in directory_dict.items():
         if value == None:
             blueprint.append("{"+str(key)+"}")
-            print(f"added file : {key}")
+            # print(f"added file : {key}")
         elif type(value) is dict: ## if we use value is dict it literally compares the value to the dict class which will always return false
             nested_dict = dict_to_blueprint(value)
             if nested_dict == "":
                 blueprint.append(key)
-                print(f"added folder : {key}")
+                # print(f"added folder : {key}")
             else:
                 blueprint.append(key + " > " + nested_dict)
     

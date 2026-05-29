@@ -1,59 +1,9 @@
 # Scaffold
 
-A small command-line tool that creates and extracts directory and file structures from a concise, Emmet-like expression (blueprint). Scaffold is intended to make repetitive folder/file creation fast, consistent and scriptable. It also supports reverse-parsing an existing directory into a blueprint and saving/using named templates.
+A command-line tool that creates and extracts directory and file structures from a concise, Emmet-like expression called Blueprint. Scaffold is intended to make repetitive folder/file creation fast, consistent and scriptable. It also supports reverse-parsing an existing directory into a blueprint and saving/using named templates.
 
----
+Rather than typing `mkdir` and `touch` commands or manually creating the same layout over and over, you can express the structure you want in a single compact string and let the tool generate it.
 
-## Table of contents
-
-* Introduction & motivation
-* Ideation
-* Features
-* Blueprint syntax (grammar & examples)
-* Quick start / installation
-* CLI usage and examples
-* How it works (high level)
-* Template manager (save / list / load / delete)
-* Safety, conflict handling and rollback behavior
-* Market analysis and real-world use cases
-* Target users
-* Developer notes — file map & key functions
-* Roadmap
-* Contributing & license
-
----
-
-## Introduction
-Scaffold exists to remove the tedious, repetitive work of creating folder and file skeletons. 
-
-Rather than typing dozens of `mkdir` and `touch` commands or manually creating the same layout over and over, you can express the structure you want in a single compact string and let the tool generate it.
-
----
-
-## Ideation
-
-- I was reorganizing my project files and wanted to create many folders quickly.
-- Tried using `mkdir`, but it is intuitive on windows.
-- Wanted a cross-platform CLI that could generate full file structures in one go.
-- Was facinated by Emmet for a while, so I thought:  
-    _“What if I use Emmet-like syntax to describe folder trees?”_
-
-So the tool would:
-1. **Take Expression from CLI**  
-    Example:
-    
-    ```bash
-    scaffold -b "(Parent1>(Child1+Child2)) + (Parent2>({Child3.txt}+{Child4.docx}))"
-    ```
-    
-2. **Parse Expression → Tree Structure**  
-    The parser interprets the blueprint into nested folders/files.
-    
-3. **Visualize Structure**  
-    The structure is printed as an ASCII tree for user confirmation.
-    
-4. **Generate**  
-    Once confirmed, Scaffold creates the folders and files automatically.
 
 ---
 
@@ -68,15 +18,18 @@ So the tool would:
 
 ---
 
-## Blueprint syntax
+## The Blueprint Syntax
 
-Basic principles:
+The Blueprint DSL uses a few simple rules to define hierarchies:
 
-* folders are plain names: `foldername`
-* files are wrapped in curly braces: `{filename.ext}`
-* `A > B` means B is a child of A (A contains B)
-* `A + B` means A and B are siblings (same parent)
-* `( ... )` groups expressions so operators apply as expected
+| Syntax | Concept | Description | Example |
+| --- | --- | --- | --- |
+| `name` | **Folder** | Plain text creates a folder. | `src` |
+| `{name}` | **File** | Text wrapped in braces creates a file. | `{index.html}` |
+| `>` | **Child** | Places the right item inside the left item. | `src > {main.py}` |
+| `+` | **Sibling** | Places both items in the same directory. | `src + tests` |
+| `()` | **Group** | Groups elements to control hierarchy scope. | `(App + Docs) > {README.md}` |
+
 
 Grammar (informal):
 
@@ -118,145 +71,110 @@ P2/
 
 ---
 
-## Quick start / installation
 
-Requirements: Python 3.8+
+## Installation
 
-### As a script (quick)
+**Requirements:** Python 3.10+
 
-Clone the repo and run with Python:
+Clone the repository and install it globally using `pip`.
 
 ```bash
 git clone https://github.com/Anish-Shinde-1/Scaffold.git
-cd scaffold
-python scaffold.py -b "MyApp>(src+tests+docs)"
+cd Scaffold
+pip install -e .
+
 ```
 
-### Make it a proper CLI (recommended for local use)
+You can now use the `scaffold` command from any terminal window.
 
-To call the command `scaffold ...` system-wide:
+---
 
-1. Add `entry_points` in `setup.py`.
-2. Install locally in editable mode:
+## Usage
 
+### Core Commands
+
+| Flag | Name | Action |
+| --- | --- | --- |
+| `-b` | `--blueprint` | Generate a structure from a blueprint string. |
+| `-g` | `--get-blueprint` | Reverse-engineer a directory into a blueprint (default: current dir). |
+| `-o` | `--out` | Set the output target directory (default: `scaffold_out`). |
+| `-d` | `--dry-run` | Visualize the structure and print actions *without* writing to disk. |
+| `--force` |  | Overwrite existing files/folders if conflicts occur. |
+
+### The Template Manager
+
+Templates are saved at `~/.templates.json`, allowing you to scaffold your directories anywhere.
+
+| Flag | Name | Action |
+| --- | --- | --- |
+| `-s` | `--save-template` | Save a blueprint as a template. |
+| `-t` | `--template` | Generate a structure using a saved template name. |
+| `-lt` | `--list-templates` | View all saved templates. |
+| `-dt` | `--delete-template` | Remove a saved template. |
+
+### Typical Workflow
+
+1. **Test a blueprint safely:**
 ```bash
-pip install -e . --use-pep517
+scaffold -b "(App>(src+tests))" -d
+
 ```
 
-After this, `scaffold` is available system-wide:
 
+2. **Generate it:**
 ```bash
-scaffold -b "App>(src+assets+tests)"
-```
----
-
-## CLI usage
-
-Basic commands and flags (summary):
+scaffold -b "(App>(src+tests))" -o ./my_new_app
 
 ```
--b, --blueprint "EXPR"          Provide blueprint expression to generate
--g, --get-blueprint [DIR]       Generate blueprint from existing directory (defaults to '.')
--o, --out "DIR"                 Output base directory (default: scaffold_out)
--d, --dry-run                   Show planned actions; do not write to disk
---force                         Force overwrite conflicting files/folders (dangerous)
--s, --save-template [EXPR]      Save template (two modes: -s "<expr>" saves directly;
-                                -s used with -b/-g saves the generated blueprint)
--t, --template NAME             Use a saved template by name
--lt, --list-templates           List saved templates
--dt, --delete-template NAME     Delete a saved template
+
+
+3. **Extract a blueprint from an old project:**
+```bash
+scaffold -g ./path/to/old_project
+
 ```
 
-Typical flow:
 
-1. Parse and visualize:
+4. **Save a reusable template:**
+```bash
+scaffold -s "(Server>(routes+controllers+{app.js}))"
+scaffold -t MyNodeServer -o ./backend
 
-   ```bash
-   scaffold -b "(A>(B+C))" -d
-   ```
-2. Confirm and generate:
+```
 
-   ```bash
-   scaffold -b "(A>(B+C))" -o ./out_dir
-   ```
-3. Reverse a directory:
 
-   ```bash
-   scaffold -g path/to/project
-   ```
-4. Save a template:
-
-   ```bash
-   scaffold -s "(MyTemplate>(src+tests))"   # saves the literal blueprint
-   scaffold -b "(A>B)" -s                   # saves the generated blueprint after generation
-   scaffold -t MyTemplate -o new_project    # use a saved template
-   ```
 
 ---
 
+## Developer Architecture
 
-## Template manager
+Scaffold utilizes a custom Object-Oriented AST (Abstract Syntax Tree) for reliable parsing and generation.
 
-* Templates are stored in `templates.json` in the project folder.
-* Commands:
+* **`src/cli/`**: Handles `argparse` routing and command execution logic.
+* **`src/parser/`**:
+    * `tokenizer.py`: A Regex-based lexer that converts Blueprint strings into semantic tokens.
+    * `parser.py`: A recursive-descent parser that builds an AST (`DirectoryNode`, `FileNode`).
+    * `directory_parser.py`: Traverses physical file systems to output ASTs and Blueprint strings.
 
-  * Save a template directly: `scaffold -s "(...)"` (prompts for a name).
-  * Save generated blueprint: `scaffold -b "..." -s` (saves the blueprint produced by parsing).
-  * Use template: `scaffold -t <name>`
-  * List templates: `scaffold -lt`
-  * Delete: `scaffold -dt <name>`
 
-Implementation notes: the manager reads and writes a JSON object with a `templates` mapping. On corrupted JSON it can recreate the file (after a prompt).
+* **`src/engine/`**:
+    * `generator.py`: Walks the AST to safely construct physical directories with rollback capabilities.
+    * `template_manager.py`: Manages the global JSON template registry.
 
----
 
-## Existing tools 
-There are three main families of similar tools:
-
-* **Project template generators** (Cookiecutter, Yeoman, framework CLIs)
-* **Editor/IDE extensions** (VS Code folder generator extensions)
-* **Command-line tools that inspect or record trees** (tools that print, archive, or analyze directory trees).
-
-Scaffold occupies a different point: a lightweight, CLI-first tool that uses **compact, inline, Emmet-like syntax** for ad-hoc or repeatable structure generation, plus reverse capability and a simple template store.
-
-Practical use cases:
-
-* Bootstrapping new software projects (quickly create `src`, `tests`, `docs`, `config`, etc.).
-* Enforcing organization in teams by distributing a canonical blueprint.
-* Preparing reproducible experiment folders for data science and research.
-* Automating document folder creation for small businesses (clients, invoices, reports).
-* Instructor workflows: give students a scaffold command to start assignments in a consistent structure.
-* CI/CD or automation scripts: prepare workspace directories before jobs.
-
-Scaffold is most useful where people repeatedly create similar folder hierarchies and want a fast, scriptable, and consistent approach.
-
----
-## Developer notes — file map & key functions
-
-Core files:
-
-* `scaffold.py` — CLI entrypoint, argument parsing, orchestration.
-* `tokenizer.py` — turns string blueprint into token stream.
-* `parser.py` — recursive-descent parser that builds nested dicts.
-* `file_tree.py` — ASCII visualization of nested dict.
-* `generator.py` — `Generator` class that actually writes folders/files with safety checks.
-* `directory_parser.py` — reverse: directory -> nested dict -> blueprint string.
-* `template_manager.py` — simple JSON-backed template store.
+* **`src/utils/`**: ASCII tree visualization logic.
 
 ---
 
 ## Roadmap
 
-Planned next steps and optional features:
-
-* File content embedding (e.g., Base64) so blueprints can include file contents.
-* Template versioning (track changes to templates).
-* Compression / bundle format for sharing a scaffold and its contents.
-* File organizer add-on (sort/convert files according to rules).
-
----
+* **File Content Embedding:** Allow blueprints to specify default boilerplate content (e.g., via Base64 encoding).
+* **Template Versioning:** Track changes to templates over time.
+* **Compression Format:** Bundle a scaffold and its contents into a shareable archive.
 
 ## License
 
-This project is licensed under the GNU General Public License v3.0. See the LICENSE file for details.
+This project is licensed under the GNU General Public License v3.0. See the `LICENSE` file for details.
+
+
 

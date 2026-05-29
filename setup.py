@@ -1,4 +1,4 @@
-from setuptools import setup
+from setuptools import setup, find_packages
 
 setup(
     name="scaffold-cli",
@@ -8,21 +8,17 @@ setup(
     description="A CLI tool to generate and reverse-engineer directory structures using Emmet-like blueprint expressions.",
     long_description=open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
-    url="https://github.com/Anish-Shinde-1/Scaffold",  
-    
+    url="https://github.com/Anish-Shinde-1/Scaffold",
     license="GPLv3",
-    py_modules=[
-        "scaffold",
-        "parser",
-        "tokenizer",
-        "generator",
-        "file_tree",
-        "directory_parser",
-        "template_manager",
-    ],
-
+    
+    package_dir={"": "src"},
+    
+    packages=find_packages(where="src"),
+    
+    py_modules=["scaffold"],
+    
     include_package_data=True,
-    python_requires=">=3.8",
+    python_requires=">=3.10",
     install_requires=[],
 
     entry_points={
@@ -30,7 +26,6 @@ setup(
             "scaffold=scaffold:main",
         ],
     },
-
     classifiers=[
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
